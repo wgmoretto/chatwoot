@@ -64,6 +64,7 @@ module CaptainFeaturable
 
     normalized_models = captain_models.each_with_object({}) do |(feature_key, model_name), result|
       next if model_name.blank?
+      next if %w[support_inbox support_overview].include?(feature_key.to_s) && %w[gpt-4.1-nano gpt-5-nano gpt-5-mini].include?(model_name)
 
       result[feature_key.to_s] = model_name.to_s
     end

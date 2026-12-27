@@ -9,7 +9,13 @@ const props = defineProps({
   days: { type: Number, required: true },
   inbox: { type: Number, default: null },
 });
-const { t } = useI18n();
+const { t } = useI18n({ useScope: 'parent' });
+const ratings = {
+  clear: 'bg-n-teal-9',
+  partial: 'bg-n-amber-9',
+  missing: 'bg-n-ruby-9',
+  uncertain: 'bg-n-slate-9',
+};
 const features = ref({});
 const busy = ref(false);
 const error = ref('');
@@ -40,7 +46,7 @@ async function changeModel(event) {
     });
     features.value = data.features;
   } catch {
-    error.value = t('CAPTAIN_SETTINGS.API.ERROR');
+    error.value = t('SUPPORT_INSIGHTS.AI.SAVE_ERROR');
   } finally {
     busy.value = false;
   }
@@ -60,6 +66,7 @@ async function analyze() {
   } catch (e) {
     const { status, data } = e.response || {};
     const reasons = {
+      retired: t('SUPPORT_INSIGHTS.AI.RETIRED'),
       credentials: t('SUPPORT_INSIGHTS.AI.CREDENTIALS'),
       quota: t('SUPPORT_INSIGHTS.AI.QUOTA'),
       rate_limit: t('SUPPORT_INSIGHTS.AI.RATE_LIMIT'),
@@ -89,7 +96,7 @@ async function analyze() {
             : t('SUPPORT_INSIGHTS.AI.INBOX')
         }}
         <select
-          class="w-auto max-w-full mb-0"
+          class="w-auto max-w-full px-3 py-2 mb-0 text-sm border rounded-lg bg-n-solid-1 text-n-slate-12 border-n-weak"
           :value="feature.selected"
           :disabled="busy"
           @change="changeModel"
@@ -124,9 +131,64 @@ async function analyze() {
           })
         }}
       </h2>
-      <p class="text-sm whitespace-pre-wrap break-words">
+      <p
+        v-if="typeof result.message === 'string'"
+        class="text-sm whitespace-pre-wrap break-words"
+      >
         {{ result.message }}
       </p>
+      <template v-else>
+        <p class="text-base font-medium break-words">
+          {{ result.message.summary }}
+        </p>
+        <div v-if="result.message.quality" class="py-3">
+          <h3 class="text-sm font-medium">
+            {{ t('SUPPORT_INSIGHTS.AI.QUALITY') }}
+          </h3>
+          <div
+            class="flex h-3 my-3 overflow-hidden rounded-full bg-n-alpha-2"
+            aria-hidden="true"
+          >
+            <svg
+              v-for="(color, rating) in ratings"
+              :key="rating"
+              class="h-full"
+              :class="color"
+              :width="
+                (100 * (result.message.quality[rating] || 0)) / result.count +
+                '%'
+              "
+            />
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs lg:grid-cols-4">
+            <span
+              v-for="(color, rating) in ratings"
+              :key="rating"
+              class="flex items-center gap-1.5"
+            >
+              <span class="rounded-full size-2 shrink-0" :class="color" />
+              {{ t('SUPPORT_INSIGHTS.AI.' + rating) }}
+              <strong>{{ result.message.quality[rating] || 0 }}</strong>
+            </span>
+          </div>
+        </div>
+        <div class="grid gap-3 lg:grid-cols-3">
+          <section
+            v-for="field in ['issues', 'replies', 'actions']"
+            :key="field"
+            class="min-w-0 p-4 rounded-lg bg-n-alpha-2"
+          >
+            <h3 class="mb-2 text-sm font-semibold">
+              {{ t('SUPPORT_INSIGHTS.AI.' + field) }}
+            </h3>
+            <ul class="space-y-2 text-sm list-disc break-words ps-4">
+              <li v-for="(item, i) in result.message[field]" :key="i">
+                {{ item }}
+              </li>
+            </ul>
+          </section>
+        </div>
+      </template>
     </div>
   </section>
 </template>
