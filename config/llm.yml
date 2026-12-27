@@ -69,6 +69,12 @@ models:
     credit_multiplier: 1
 
 features:
+  support_inbox:
+    models: [gpt-4.1-nano, gpt-4.1-mini, gpt-4.1, gpt-5-nano, gpt-5-mini, gpt-5.1, gpt-5.2]
+    default: gpt-5-mini
+  support_overview:
+    models: [gpt-4.1-nano, gpt-4.1-mini, gpt-4.1, gpt-5-nano, gpt-5-mini, gpt-5.1, gpt-5.2]
+    default: gpt-5-mini
   editor:
     models:
       [

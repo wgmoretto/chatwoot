@@ -31,6 +31,17 @@ class ReportsAPI extends ApiClient {
     });
   }
 
+  getSupportInsights(days) {
+    return axios.get(`${this.url}/support_insights`, { params: { days } });
+  }
+
+  analyzeSupport(days, inboxId) {
+    return axios.post(`${this.url}/analyze_support`, {
+      days,
+      inbox_id: inboxId,
+    });
+  }
+
   getDrilldown({
     metric,
     bucketTimestamp,

@@ -148,6 +148,12 @@ export default {
           meta,
           component: Index,
         },
+        {
+          path: 'support_insights',
+          name: 'support_insights',
+          meta,
+          component: () => import('./SupportInsights.vue'),
+        },
         ...oldReportRoutes,
         ...revisedReportRoutes,
         {

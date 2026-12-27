@@ -329,6 +329,11 @@ const newReportRoutes = () => [
     to: accountScopedRoute('label_reports_index'),
   },
   {
+    name: 'Support Insights',
+    label: t('SUPPORT_INSIGHTS.TITLE'),
+    to: accountScopedRoute('support_insights'),
+  },
+  {
     name: 'Reports Inbox',
     label: t('SIDEBAR.REPORTS_INBOX'),
     to: accountScopedRoute('inbox_reports_index'),

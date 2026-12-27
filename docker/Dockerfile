@@ -75,6 +75,8 @@ COPY package.json pnpm-lock.yaml ./
 RUN pnpm i
 
 COPY . /app
+ARG CW_EDITION=ce
+RUN if [ "$CW_EDITION" = "ce" ]; then rm -rf /app/enterprise /app/spec/enterprise; fi
 
 # creating a log directory so that image wont fail when RAILS_LOG_TO_STDOUT is false
 # https://github.com/chatwoot/chatwoot/issues/701
@@ -89,7 +91,7 @@ RUN if [ "$RAILS_ENV" = "production" ]; then \
 # Generate .git_sha from the build argument when building from an archive,
 # falling back to the repository metadata for Git-based builds.
 ARG GIT_SHA
-RUN if [ -n "$GIT_SHA" ]; then echo "$GIT_SHA"; else git rev-parse HEAD; fi > /app/.git_sha
+RUN if [ -n "$GIT_SHA" ]; then echo "$GIT_SHA"; else git rev-parse HEAD || echo unknown; fi > /app/.git_sha
 
 # Remove unnecessary files
 RUN rm -rf /gems/ruby/3.4.0/cache/*.gem \
@@ -99,6 +101,8 @@ RUN rm -rf /gems/ruby/3.4.0/cache/*.gem \
 
 # final build stage
 FROM ruby:3.4.4-alpine3.21
+ARG CW_EDITION=ce
+ENV CW_EDITION=${CW_EDITION}
 
 ARG NODE_VERSION="24.13.0"
 ARG PNPM_VERSION="10.2.0"

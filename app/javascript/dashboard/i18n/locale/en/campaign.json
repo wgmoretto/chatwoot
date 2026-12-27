@@ -24,6 +24,10 @@
         "CANCEL_BUTTON_TEXT": "Cancel",
         "CREATE_BUTTON_TEXT": "Create",
         "FORM": {
+          "PRESET": "MU Online preset (PT-BR)",
+          "PRESET_OPTION": "{title} · {seconds}s",
+          "CHOOSE_PRESET": "Choose a preset (optional)",
+          "REVIEW_URL": "Select a website inbox and check that {path} matches the page on your site before creating the campaign.",
           "TITLE": {
             "LABEL": "Title",
             "PLACEHOLDER": "Please enter the title of campaign",

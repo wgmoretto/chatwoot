@@ -2,7 +2,13 @@ version: '3'
 
 services:
   base: &base
-    image: chatwoot/chatwoot:latest
+    image: mu-support:local
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        CW_EDITION: ce
     env_file: .env ## Change this file for customized env variables
     volumes:
       - storage_data:/app/storage

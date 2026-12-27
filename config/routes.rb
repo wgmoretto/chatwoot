@@ -507,6 +507,8 @@ Rails.application.routes.draw do
               get :conversation_traffic
               get :drilldown
               get :bot_metrics
+              get :support_insights
+              post :analyze_support
               get :inbox_label_matrix
               get :first_response_time_distribution
               get :outgoing_messages_count

@@ -69,6 +69,30 @@ class Api::V2::Accounts::ReportsController < Api::V1::Accounts::BaseController
     render json: bot_metrics
   end
 
+  def support_insights
+    days = params.fetch(:days, '7')
+    return head :unprocessable_entity unless %w[7 30].include?(days)
+
+    render json: V2::Reports::SupportInsightsBuilder.new(Current.account, days.to_i).build
+  end
+
+  def analyze_support
+    return head :forbidden unless Current.account_user.administrator? && Current.account.feature_enabled?('captain_tasks')
+    return head :unprocessable_entity unless %w[7 30].include?(params[:days].to_s) && params.key?(:inbox_id)
+    return head :unprocessable_entity unless params[:inbox_id].nil? || params[:inbox_id].to_s.match?(/\A[1-9]\d*\z/)
+
+    inbox = Current.account.inboxes.find(params[:inbox_id]) unless params[:inbox_id].nil?
+    sample = V2::Reports::SupportInsightsBuilder.new(Current.account, params[:days].to_i).sample(inbox)
+    return head :no_content if sample.empty?
+
+    result = Captain::SupportInsightsService.new(account: Current.account, sample: sample, overview: inbox.nil?).perform
+    return head :too_many_requests if result[:error_code] == 429
+    return head :failed_dependency if result[:error_code] == 401
+    return head :bad_gateway if result[:error] || result[:message].blank?
+
+    render json: { message: result[:message], model: result[:model], count: sample.size }
+  end
+
   def inbox_label_matrix
     builder = V2::Reports::InboxLabelMatrixBuilder.new(
       account: Current.account,
