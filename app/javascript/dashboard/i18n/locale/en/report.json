@@ -1,4 +1,42 @@
 {
+  "SUPPORT_INSIGHTS": {
+    "TITLE": "Support insights",
+    "DESCRIPTION": "Up to 100 recent chats per inbox. Only public messages count. Bots and campaigns are excluded from human replies.",
+    "PERIOD": "Last {days} days",
+    "INBOX": "Inbox",
+    "ALL": "All inboxes",
+    "LIMIT": "Sample limited to 100 conversations in at least one inbox.",
+    "EMPTY": "No customer messages in this period.",
+    "TOTAL": "Conversations",
+    "WAIT": "Average first human reply",
+    "MINUTES": "{count} min",
+    "UNANSWERED": "No human reply",
+    "FOLLOWUP": "Customer wrote last after a reply",
+    "GUIDED": "Replies with a next step or timeframe",
+    "RATIO": "{count} of {total} answered chats",
+    "ISSUES": "Customer issues",
+    "METHOD": "Portuguese and English keywords in the first 4,000 characters of each message. A chat can match several topics. Reply cues are estimates, not proof of resolution.",
+    "ACTIONS": "Suggested improvements",
+    "QUEUE": "Review the {count} chats without a human reply and assign an owner.",
+    "RETURN": "Check the {count} chats where the customer wrote last for unanswered follow-up questions.",
+    "CLARIFY": "In {count} answered chats we detected no next step. Review the replies and add an action or a deadline where needed.",
+    "TOPICS": {
+      "access": "Account access",
+      "billing": "Payments and billing",
+      "refunds": "Refunds and cancellations",
+      "delivery": "Delivery and tracking",
+      "technical": "Technical issues",
+      "other": "Unclassified"
+    },
+    "TIPS": {
+      "access": "Prepare a sign-in recovery guide with a secure reset link.",
+      "billing": "Explain payment confirmation times and how to check a transaction.",
+      "refunds": "Include refund eligibility, processing time and status in saved replies.",
+      "delivery": "Share a tracking link and explain when to report a delay.",
+      "technical": "Collect the error text, device and reproduction steps before escalation.",
+      "other": "Review unclassified chats and label recurring requests."
+    }
+  },
   "REPORT": {
     "HEADER": "Conversations",
     "LOADING_CHART": "Loading chart data...",
@@ -294,7 +332,7 @@
   },
   "INBOX_REPORTS": {
     "HEADER": "Inbox Overview",
-    "DESCRIPTION": "Quickly view your inbox performance with key metrics like conversations, response times, resolution times, and resolved cases—all in one place. Click an inbox name for more details.",
+    "DESCRIPTION": "Quickly view your inbox performance with key metrics like conversations, response times, resolution times, and resolved casesâ€”all in one place. Click an inbox name for more details.",
     "LOADING_CHART": "Loading chart data...",
     "NO_ENOUGH_DATA": "We've not received enough data points to generate report, Please try again later.",
     "DOWNLOAD_INBOX_REPORTS": "Download inbox reports",

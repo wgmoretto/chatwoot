@@ -1,0 +1,71 @@
+class V2::Reports::SupportInsightsBuilder
+  LIMIT = 100
+  TOPICS = {
+    access: /\b(login|senha|password|acesso|entrar|sign in|log in|bloquead[oa]|locked)\b/,
+    billing: /\b(pix|boleto|pagamentos?|cobrancas?|faturas?|cartao|payment|charged?|billing|invoice)\b/,
+    refunds: /\b(estorno|reembolso|cancelar|cancelamento|refund|cancel|cancellation)\b/,
+    delivery: /\b(entrega|rastreio|rastreamento|atraso|frete|nao chegou|delivery|shipping|tracking)\b/,
+    technical: /\b(erro|bug|falha|travou|trava|nao funciona|error|crash|broken|not working)\b/
+  }.freeze
+  NEXT_STEP = /\b(acesse|clique|envie|tente|verifique|confirme|retorno|prazo|ate (amanha|hoje|\d+)|em \d+|click|send|try|check|confirm|within)\b/
+
+  def initialize(account, days)
+    @account = account
+    @period = days.days.ago..Time.current
+  end
+
+  def build
+    @account.inboxes.order(:name).map do |inbox|
+      messages = @account.messages.where(inbox_id: inbox.id, created_at: @period, private: false)
+                         .where.not(status: :failed).where("content_attributes->>'deleted' IS DISTINCT FROM 'true'")
+      ids = messages.incoming.reorder(nil).group(:conversation_id)
+                    .order(Arel.sql('MAX(created_at) DESC, conversation_id DESC')).limit(LIMIT + 1).pluck(:conversation_id)
+      rows = messages.where(conversation_id: ids.first(LIMIT), message_type: %i[incoming outgoing])
+                     .reorder(:created_at, :id)
+                     .pluck(:conversation_id, :created_at, :message_type, Arel.sql('LEFT(COALESCE(processed_message_content, content), 4000)'),
+                            :sender_type, Arel.sql("content_attributes->>'external_echo'"),
+                            Arel.sql("content_attributes->>'automation_rule_id'"), Arel.sql("additional_attributes->>'campaign_id'"))
+      summarize(rows).merge(id: inbox.id, name: inbox.name, limited: ids.size > LIMIT)
+    end
+  end
+
+  private
+
+  def summarize(rows)
+    total = 0
+    topics = Hash.new(0)
+    waits = []
+    customer_last = 0
+    guided = 0
+    rows.group_by(&:first).each_value do |messages|
+      messages = messages.drop_while { |row| row[2] != 'incoming' }
+      next if messages.empty?
+
+      total += 1
+      dialogue = messages.select { |row| row[2] == 'incoming' || human_reply?(row) }
+      incoming, replies = dialogue.partition { |row| row[2] == 'incoming' }
+      classify(incoming).each { |topic| topics[topic] += 1 }
+      next if replies.empty?
+
+      waits << (replies.first[1] - incoming.first[1]).to_i
+      customer_last += 1 if dialogue.last[2] == 'incoming'
+      guided += 1 if replies.any? { |row| NEXT_STEP.match?(normalize(row[3])) }
+    end
+    { total: total, answered: waits.size, wait_seconds: waits.sum, customer_last: customer_last, guided: guided, topics: topics }
+  end
+
+  def human_reply?(row)
+    _, _, type, _, sender, echo, automation, campaign = row
+    type == 'outgoing' && (sender == 'User' || echo == 'true') && automation.blank? && campaign.blank?
+  end
+
+  def classify(messages)
+    texts = messages.map { |row| normalize(row[3]) }
+    matches = TOPICS.filter_map { |topic, pattern| topic if texts.any? { |text| pattern.match?(text) } }
+    matches.empty? ? [:other] : matches
+  end
+
+  def normalize(text)
+    I18n.transliterate(text.to_s.downcase)
+  end
+end

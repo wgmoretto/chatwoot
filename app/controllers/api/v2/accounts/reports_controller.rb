@@ -69,6 +69,13 @@ class Api::V2::Accounts::ReportsController < Api::V1::Accounts::BaseController
     render json: bot_metrics
   end
 
+  def support_insights
+    days = params.fetch(:days, '7')
+    return head :unprocessable_entity unless %w[7 30].include?(days)
+
+    render json: V2::Reports::SupportInsightsBuilder.new(Current.account, days.to_i).build
+  end
+
   def inbox_label_matrix
     builder = V2::Reports::InboxLabelMatrixBuilder.new(
       account: Current.account,
