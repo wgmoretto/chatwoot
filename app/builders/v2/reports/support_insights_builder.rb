@@ -21,10 +21,17 @@ class V2::Reports::SupportInsightsBuilder
   end
 
   def build
+    ratings = @account.csat_survey_responses.joins(:conversation)
+                      .where(csat_survey_responses: { created_at: @period })
+                      .group('conversations.inbox_id', :rating).count
     @account.inboxes.order(:name).map do |inbox|
       messages = public_messages.where(inbox_id: inbox.id)
       ids = recent_ids(messages, LIMIT + 1)
-      summarize(rows_for(messages, ids.first(LIMIT))).merge(id: inbox.id, name: inbox.name, limited: ids.size > LIMIT)
+      counts = (1..5).map { |rating| ratings.fetch([inbox.id, rating], 0) }
+      summarize(rows_for(messages, ids.first(LIMIT))).merge(
+        id: inbox.id, name: inbox.name, limited: ids.size > LIMIT,
+        csat_total: counts.sum, csat_positive: counts.last(2).sum
+      )
     end
   end
 

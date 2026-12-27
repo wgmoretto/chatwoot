@@ -10,11 +10,19 @@ const props = defineProps({
   inbox: { type: Number, default: null },
 });
 const { t } = useI18n({ useScope: 'parent' });
-const ratings = {
-  clear: 'bg-n-teal-9',
-  partial: 'bg-n-amber-9',
-  missing: 'bg-n-ruby-9',
-  uncertain: 'bg-n-slate-9',
+const charts = {
+  resolution: {
+    confirmed: 'bg-n-teal-9',
+    unresolved: 'bg-n-ruby-9',
+    pending: 'bg-n-amber-9',
+    unknown: 'bg-n-slate-9',
+  },
+  quality: {
+    clear: 'bg-n-teal-9',
+    partial: 'bg-n-amber-9',
+    missing: 'bg-n-ruby-9',
+    uncertain: 'bg-n-slate-9',
+  },
 };
 const features = ref({});
 const busy = ref(false);
@@ -141,37 +149,39 @@ async function analyze() {
         <p class="text-base font-medium break-words">
           {{ result.message.summary }}
         </p>
-        <div v-if="result.message.quality" class="py-3">
-          <h3 class="text-sm font-medium">
-            {{ t('SUPPORT_INSIGHTS.AI.QUALITY') }}
-          </h3>
-          <div
-            class="flex h-3 my-3 overflow-hidden rounded-full bg-n-alpha-2"
-            aria-hidden="true"
-          >
-            <svg
-              v-for="(color, rating) in ratings"
-              :key="rating"
-              class="h-full"
-              :class="color"
-              :width="
-                (100 * (result.message.quality[rating] || 0)) / result.count +
-                '%'
-              "
-            />
-          </div>
-          <div class="grid grid-cols-2 gap-2 text-xs lg:grid-cols-4">
-            <span
-              v-for="(color, rating) in ratings"
-              :key="rating"
-              class="flex items-center gap-1.5"
+        <template v-for="(ratings, metric) in charts" :key="metric">
+          <div v-if="result.message[metric]" class="py-2">
+            <h3 class="text-sm font-medium">
+              {{ t('SUPPORT_INSIGHTS.AI.' + metric) }}
+            </h3>
+            <div
+              class="flex h-3 my-3 overflow-hidden rounded-full bg-n-alpha-2"
+              aria-hidden="true"
             >
-              <span class="rounded-full size-2 shrink-0" :class="color" />
-              {{ t('SUPPORT_INSIGHTS.AI.' + rating) }}
-              <strong>{{ result.message.quality[rating] || 0 }}</strong>
-            </span>
+              <svg
+                v-for="(color, rating) in ratings"
+                :key="rating"
+                class="h-full"
+                :class="color"
+                :width="
+                  (100 * (result.message[metric][rating] || 0)) / result.count +
+                  '%'
+                "
+              />
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs lg:grid-cols-4">
+              <span
+                v-for="(color, rating) in ratings"
+                :key="rating"
+                class="flex items-center gap-1.5"
+              >
+                <span class="rounded-full size-2 shrink-0" :class="color" />
+                {{ t('SUPPORT_INSIGHTS.AI.' + rating) }}
+                <strong>{{ result.message[metric][rating] || 0 }}</strong>
+              </span>
+            </div>
           </div>
-        </div>
+        </template>
         <div class="grid gap-3 lg:grid-cols-3">
           <section
             v-for="field in ['issues', 'replies', 'actions']"

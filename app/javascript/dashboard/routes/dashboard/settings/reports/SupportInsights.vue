@@ -58,11 +58,13 @@ const summary = computed(() => {
     wait_seconds: 0,
     customer_last: 0,
     guided: 0,
+    csat_total: 0,
+    csat_positive: 0,
   };
   const topics = {};
   selected.value.forEach(row => {
     Object.keys(result).forEach(key => {
-      result[key] += row[key];
+      result[key] += row[key] ?? 0;
     });
     Object.entries(row.topics).forEach(([key, count]) => {
       topics[key] = (topics[key] || 0) + count;
@@ -123,7 +125,7 @@ const averageWait = computed(() => {
     <p v-if="selected.some(row => row.limited)" class="text-sm text-n-slate-11">
       {{ t('SUPPORT_INSIGHTS.LIMIT') }}
     </p>
-    <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <dl class="grid grid-cols-2 gap-3 lg:grid-cols-5">
       <div
         v-for="(value, key) in {
           TOTAL: summary.total,
@@ -139,6 +141,25 @@ const averageWait = computed(() => {
         </dt>
         <dd class="mt-1 text-xl font-semibold sm:text-2xl tabular-nums">
           {{ value }}
+        </dd>
+      </div>
+      <div
+        class="col-span-2 p-4 border rounded-xl border-n-weak bg-n-solid-1 lg:col-span-1"
+      >
+        <dt class="text-sm text-n-slate-11">
+          {{ t('SUPPORT_INSIGHTS.CSAT') }}
+        </dt>
+        <dd
+          v-if="summary.csat_total"
+          class="mt-1 text-xl font-semibold sm:text-2xl tabular-nums"
+        >
+          {{ percent(summary.csat_positive, summary.csat_total) }}
+          <span class="block text-xs font-normal text-n-slate-11">{{
+            t('SUPPORT_INSIGHTS.SURVEYS', summary)
+          }}</span>
+        </dd>
+        <dd v-else class="mt-1 text-sm">
+          {{ t('SUPPORT_INSIGHTS.NO_SURVEYS') }}
         </dd>
       </div>
     </dl>
