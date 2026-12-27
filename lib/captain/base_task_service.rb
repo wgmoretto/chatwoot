@@ -78,8 +78,12 @@ class Captain::BaseTaskService
       build_ruby_llm_response(chat.ask(conversation_messages.last[:content]), messages)
     end
   rescue StandardError => e
-    capture_llm_exception(e, credential: credential)
-    { error: e.message, request_messages: messages }
+    llm_error_response(e, credential, messages)
+  end
+
+  def llm_error_response(error, credential, messages)
+    capture_llm_exception(error, credential: credential)
+    { error: error.message, request_messages: messages }
   end
 
   def build_chat(context, model:, messages:, schema: nil, tools: [])
