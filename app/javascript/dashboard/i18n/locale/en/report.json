@@ -11,7 +11,15 @@
       "EMPTY": "No customer text was available in this sample.",
       "KEY_ERROR": "Configure an OpenAI API key in the account integration or Captain settings.",
       "LIMIT": "The Captain usage limit has been reached.",
-      "ERROR": "Analysis failed. Check access to the selected model and try again."
+      "CREDENTIALS": "The provider rejected the API key. Check the OpenAI integration.",
+      "QUOTA": "The provider reported insufficient quota. Check API billing and project limits.",
+      "RATE_LIMIT": "The provider rate limit was reached. Wait a moment before trying again.",
+      "MODEL_ACCESS": "The provider denied access to this model. Check project permissions or choose another model.",
+      "CONTEXT_LENGTH": "The sample is too large for this model. Try a smaller inbox or a larger context window.",
+      "TIMEOUT": "The analysis timed out. Check the provider status before retrying.",
+      "PROVIDER": "The provider did not return a usable analysis. Check its status and endpoint.",
+      "FORBIDDEN": "Analysis requires an administrator and Captain Tasks enabled for this account.",
+      "ERROR": "Analysis failed. Check the Chatwoot server logs for this request."
     },
     "DESCRIPTION": "Up to 100 recent chats per inbox. Only public messages count. Bots and campaigns are excluded from human replies.",
     "PERIOD": "Last {days} days",

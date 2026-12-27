@@ -88,7 +88,10 @@ class Api::V2::Accounts::ReportsController < Api::V1::Accounts::BaseController
     result = Captain::SupportInsightsService.new(account: Current.account, sample: sample, overview: inbox.nil?).perform
     return head :too_many_requests if result[:error_code] == 429
     return head :failed_dependency if result[:error_code] == 401
-    return head :bad_gateway if result[:error] || result[:message].blank?
+    if result[:error] || result[:message].blank?
+      reason = result[:error].is_a?(Symbol) ? result[:error] : :provider
+      return render json: { reason: reason }, status: :bad_gateway
+    end
 
     render json: { message: result[:message], model: result[:model], count: sample.size }
   end

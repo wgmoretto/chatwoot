@@ -58,10 +58,21 @@ async function analyze() {
     if (status === 204) error.value = t('SUPPORT_INSIGHTS.AI.EMPTY');
     else result.value = data;
   } catch (e) {
-    const status = e.response?.status;
+    const { status, data } = e.response || {};
+    const reasons = {
+      credentials: t('SUPPORT_INSIGHTS.AI.CREDENTIALS'),
+      quota: t('SUPPORT_INSIGHTS.AI.QUOTA'),
+      rate_limit: t('SUPPORT_INSIGHTS.AI.RATE_LIMIT'),
+      model_access: t('SUPPORT_INSIGHTS.AI.MODEL_ACCESS'),
+      context_length: t('SUPPORT_INSIGHTS.AI.CONTEXT_LENGTH'),
+      timeout: t('SUPPORT_INSIGHTS.AI.TIMEOUT'),
+      provider: t('SUPPORT_INSIGHTS.AI.PROVIDER'),
+    };
     if (status === 424) error.value = t('SUPPORT_INSIGHTS.AI.KEY_ERROR');
     else if (status === 429) error.value = t('SUPPORT_INSIGHTS.AI.LIMIT');
-    else error.value = t('SUPPORT_INSIGHTS.AI.ERROR');
+    else if (status === 504) error.value = reasons.timeout;
+    else if (status === 403) error.value = t('SUPPORT_INSIGHTS.AI.FORBIDDEN');
+    else error.value = reasons[data?.reason] || t('SUPPORT_INSIGHTS.AI.ERROR');
   } finally {
     busy.value = false;
   }
