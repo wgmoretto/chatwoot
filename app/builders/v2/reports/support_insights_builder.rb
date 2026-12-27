@@ -16,20 +16,47 @@ class V2::Reports::SupportInsightsBuilder
 
   def build
     @account.inboxes.order(:name).map do |inbox|
-      messages = @account.messages.where(inbox_id: inbox.id, created_at: @period, private: false)
-                         .where.not(status: :failed).where("content_attributes->>'deleted' IS DISTINCT FROM 'true'")
-      ids = messages.incoming.reorder(nil).group(:conversation_id)
-                    .order(Arel.sql('MAX(created_at) DESC, conversation_id DESC')).limit(LIMIT + 1).pluck(:conversation_id)
-      rows = messages.where(conversation_id: ids.first(LIMIT), message_type: %i[incoming outgoing])
-                     .reorder(:created_at, :id)
-                     .pluck(:conversation_id, :created_at, :message_type, Arel.sql('LEFT(COALESCE(processed_message_content, content), 4000)'),
-                            :sender_type, Arel.sql("content_attributes->>'external_echo'"),
-                            Arel.sql("content_attributes->>'automation_rule_id'"), Arel.sql("additional_attributes->>'campaign_id'"))
-      summarize(rows).merge(id: inbox.id, name: inbox.name, limited: ids.size > LIMIT)
+      messages = public_messages.where(inbox_id: inbox.id)
+      ids = recent_ids(messages, LIMIT + 1)
+      summarize(rows_for(messages, ids.first(LIMIT))).merge(id: inbox.id, name: inbox.name, limited: ids.size > LIMIT)
+    end
+  end
+
+  def sample(inbox)
+    messages = public_messages
+    messages = messages.where(inbox_id: inbox.id) if inbox
+    ids = recent_ids(messages, 20)
+    names = @account.inboxes.pluck(:id, :name).to_h
+    rows_for(messages, ids).group_by(&:first).filter_map do |_, rows|
+      dialogue = rows.drop_while { |row| row[2] != 'incoming' || row[3].blank? }
+      next if dialogue.empty?
+
+      dialogue.select! { |row| row[3].present? && (row[2] == 'incoming' || human_reply?(row)) }
+      dialogue = dialogue.first(4) + dialogue.last(4) if dialogue.size > 8
+      excerpts = dialogue.map { |row| { role: row[2] == 'incoming' ? 'customer' : 'agent', text: row[3].first(400) } }
+      { inbox: names[rows.first.last], messages: excerpts }
     end
   end
 
   private
+
+  def public_messages
+    @account.messages.where(created_at: @period, private: false)
+            .where.not(status: :failed).where("content_attributes->>'deleted' IS DISTINCT FROM 'true'")
+  end
+
+  def recent_ids(messages, limit)
+    messages.incoming.reorder(nil).group(:conversation_id)
+            .order(Arel.sql('MAX(created_at) DESC, conversation_id DESC')).limit(limit).pluck(:conversation_id)
+  end
+
+  def rows_for(messages, ids)
+    messages.where(conversation_id: ids, message_type: %i[incoming outgoing])
+            .reorder(:created_at, :id)
+            .pluck(:conversation_id, :created_at, :message_type, Arel.sql('LEFT(COALESCE(processed_message_content, content), 4000)'),
+                   :sender_type, Arel.sql("content_attributes->>'external_echo'"),
+                   Arel.sql("content_attributes->>'automation_rule_id'"), Arel.sql("additional_attributes->>'campaign_id'"), :inbox_id)
+  end
 
   def summarize(rows)
     total = 0

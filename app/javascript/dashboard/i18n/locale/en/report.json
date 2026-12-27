@@ -1,6 +1,18 @@
 {
   "SUPPORT_INSIGHTS": {
     "TITLE": "Support insights",
+    "AI": {
+      "OVERVIEW": "AI model for all inboxes",
+      "INBOX": "AI model for individual inbox reports",
+      "RUN": "Analyze with AI",
+      "NOTICE": "Model choices are saved for this account. Running an analysis sends inbox names and public message excerpts from up to 20 recent chats to the configured provider. Charges may apply.",
+      "RESULT": "AI review · {model} · {count} chats sampled",
+      "LOAD_ERROR": "Could not load AI models. Reload to try again.",
+      "EMPTY": "No customer text was available in this sample.",
+      "KEY_ERROR": "Configure an OpenAI API key in the account integration or Captain settings.",
+      "LIMIT": "The Captain usage limit has been reached.",
+      "ERROR": "Analysis failed. Check access to the selected model and try again."
+    },
     "DESCRIPTION": "Up to 100 recent chats per inbox. Only public messages count. Bots and campaigns are excluded from human replies.",
     "PERIOD": "Last {days} days",
     "INBOX": "Inbox",

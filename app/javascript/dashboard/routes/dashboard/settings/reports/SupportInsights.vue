@@ -2,8 +2,13 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import ReportsAPI from 'dashboard/api/reports';
+import { useAdmin } from 'dashboard/composables/useAdmin';
+import { useCaptain } from 'dashboard/composables/useCaptain';
+import SupportInsightsAI from './SupportInsightsAI.vue';
 import ReportHeader from './components/ReportHeader.vue';
 
+const { isAdmin } = useAdmin();
+const { captainTasksEnabled } = useCaptain();
 const route = useRoute();
 const days = ref(7);
 const inbox = ref(null);
@@ -119,6 +124,12 @@ const summary = computed(() => {
         <dd class="mt-1 text-2xl font-semibold">{{ value }}</dd>
       </div>
     </dl>
+    <SupportInsightsAI
+      v-if="isAdmin && captainTasksEnabled"
+      :key="inbox"
+      :days="days"
+      :inbox="inbox"
+    />
     <div class="grid gap-4 md:grid-cols-2">
       <section class="p-5 border rounded-xl border-n-weak bg-n-solid-1">
         <h2 class="mb-4 text-base font-semibold">
