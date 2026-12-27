@@ -1,6 +1,12 @@
 class V2::Reports::SupportInsightsBuilder
   LIMIT = 100
   TOPICS = {
+    launcher: /\b(launcher|patcher|patch|instalacao|instalar|download|client crash|main\.exe|nao abre)\b/,
+    connection: /\b(disconnect(?:ed)?|desconect(?:ado|ou)|lag|latencia|ping alto|levando dc|tomei dc|servidor offline)\b/,
+    items: /\b(itens?|items?|bau|warehouse|inventario|inventory|trade|chaos machine|jewel|zen)\b/,
+    progression: /\b(resets?|master reset|master level|level up|upar|exp|xp|experiencia|pontos de atributo)\b/,
+    events: /\b(blood castle|devil square|chaos castle|castle siege|illusion temple|eventos?|events?)\b/,
+    credits: /\b(doacao|doacoes|donate|donation|wcoins?|wcoin[cp]|goblin points|cash shop|creditos|vip)\b/,
     access: /\b(login|senha|password|acesso|entrar|sign in|log in|bloquead[oa]|locked)\b/,
     billing: /\b(pix|boleto|pagamentos?|cobrancas?|faturas?|cartao|payment|charged?|billing|invoice)\b/,
     refunds: /\b(estorno|reembolso|cancelar|cancelamento|refund|cancel|cancellation)\b/,

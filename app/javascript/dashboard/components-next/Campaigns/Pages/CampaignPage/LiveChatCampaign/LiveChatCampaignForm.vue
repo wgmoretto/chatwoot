@@ -53,6 +53,65 @@ const initialState = {
 
 const state = reactive({ ...initialState });
 
+const presets = [
+  {
+    path: '/donate',
+    title: 'Doação e PIX',
+    message:
+      'Ficou com alguma dúvida sobre a doação ou a confirmação do PIX? Posso ajudar por aqui.',
+    seconds: 20,
+  },
+  {
+    path: '/register',
+    title: 'Cadastro',
+    message:
+      'Precisa de ajuda para criar sua conta? Me diga em qual etapa você parou.',
+    seconds: 30,
+  },
+  {
+    path: '/download',
+    title: 'Download e instalação',
+    message:
+      'Está com dificuldade para baixar, instalar ou abrir o jogo? Se apareceu algum erro, me diga qual.',
+    seconds: 40,
+  },
+  {
+    path: '/shop',
+    title: 'Loja de itens',
+    message:
+      'Quer saber mais sobre um item da loja? Me diga o nome dele e qual é a sua dúvida.',
+    seconds: 60,
+  },
+  {
+    path: '/recovery',
+    title: 'Recuperação de conta',
+    message:
+      'Precisa de ajuda para recuperar o acesso à conta? Conte o que aconteceu sem enviar sua senha ou códigos de segurança.',
+    seconds: 15,
+  },
+];
+const preset = ref(null);
+const suggestedUrl = computed(() => {
+  const inbox = formState.inboxes.value.find(item => item.id === state.inboxId);
+  if (!preset.value || !inbox?.website_url) return '';
+  try {
+    return new URL(preset.value.path, inbox.website_url).href;
+  } catch {
+    return '';
+  }
+});
+
+watch(suggestedUrl, (url, previous) => {
+  if (!state.endPoint || state.endPoint === previous) state.endPoint = url;
+});
+
+watch(preset, item => {
+  state.title = item.title;
+  state.message = item.message;
+  state.timeOnPage = item.seconds;
+  state.endPoint = suggestedUrl.value;
+});
+
 const urlValidators = {
   shouldBeAValidURLPattern: value => {
     try {
@@ -206,6 +265,28 @@ defineExpose({ prepareCampaignDetails, isSubmitDisabled });
 
 <template>
   <form class="flex flex-col gap-4" @submit.prevent="handleSubmit">
+    <label
+      v-if="mode === 'create'"
+      class="flex flex-col gap-1 mb-0 text-sm font-medium text-n-slate-12"
+    >
+      {{ t('CAMPAIGN.LIVE_CHAT.CREATE.FORM.PRESET') }}
+      <select
+        v-model="preset"
+        class="w-full h-10 px-3 mb-0 text-sm rounded-lg bg-n-alpha-black2 text-n-slate-12"
+      >
+        <option disabled :value="null">
+          {{ t('CAMPAIGN.LIVE_CHAT.CREATE.FORM.CHOOSE_PRESET') }}
+        </option>
+        <option v-for="item in presets" :key="item.path" :value="item">
+          {{ t('CAMPAIGN.LIVE_CHAT.CREATE.FORM.PRESET_OPTION', item) }}
+        </option>
+      </select>
+      <span v-if="preset" class="text-xs font-normal text-n-slate-11">
+        {{
+          t('CAMPAIGN.LIVE_CHAT.CREATE.FORM.REVIEW_URL', { path: preset.path })
+        }}
+      </span>
+    </label>
     <Input
       v-model="state.title"
       :label="t('CAMPAIGN.LIVE_CHAT.CREATE.FORM.TITLE.LABEL')"

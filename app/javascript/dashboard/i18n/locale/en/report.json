@@ -33,6 +33,12 @@
     "RETURN": "Check the {count} chats where the customer wrote last for unanswered follow-up questions.",
     "CLARIFY": "In {count} answered chats we detected no next step. Review the replies and add an action or a deadline where needed.",
     "TOPICS": {
+      "launcher": "Launcher and installation",
+      "connection": "Lag and disconnects",
+      "items": "Items, trade and storage",
+      "progression": "Leveling and resets",
+      "events": "MU Online events",
+      "credits": "Donations, VIP and WCoin",
       "access": "Account access",
       "billing": "Payments and billing",
       "refunds": "Refunds and cancellations",
@@ -41,6 +47,12 @@
       "other": "Unclassified"
     },
     "TIPS": {
+      "launcher": "Ask which step failed and collect the launcher version and exact error. Share the official installer link if available.",
+      "connection": "Compare the server, map and time of disconnects before recommending connection changes.",
+      "items": "Record the character, item, action and approximate time. Check trade or storage logs before promising a recovery.",
+      "progression": "Check the character level, resets and server rules before advising on progression.",
+      "events": "Collect the event name, server, entry time and error. Verify the schedule and entry requirements.",
+      "credits": "Check the currency, transaction reference and payment status before promising credit or VIP activation.",
       "access": "Prepare a sign-in recovery guide with a secure reset link.",
       "billing": "Explain payment confirmation times and how to check a transaction.",
       "refunds": "Include refund eligibility, processing time and status in saved replies.",
